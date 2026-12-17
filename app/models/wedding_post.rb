@@ -1,10 +1,15 @@
 class WeddingPost < ApplicationRecord
   has_one_attached :photo
 
-  validates :title, :body, :location, :wedding_at, :wedding_ends_at, :rehearsal_at, :rehearsal_ends_at, presence: true
-  validates :singleton_key, inclusion: { in: [1] }, uniqueness: true
+  validates :title, :body, presence: true
   validate :end_times_follow_start_times
   validate :photo_is_an_image
+
+  def calendar_event?(event)
+    %w[wedding rehearsal].include?(event) &&
+      public_send("#{event}_at").present? &&
+      public_send("#{event}_ends_at").present?
+  end
 
   private
 

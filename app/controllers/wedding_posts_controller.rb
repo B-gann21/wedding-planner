@@ -1,13 +1,12 @@
 class WeddingPostsController < ApplicationController
-  before_action :require_wedding_manager, except: %i[show calendar]
+  before_action :require_wedding_manager, except: %i[index calendar]
   before_action :set_post, only: %i[edit update destroy calendar]
 
-  def show
-    @post = WeddingPost.first
+  def index
+    @posts = WeddingPost.order(created_at: :desc, id: :desc)
   end
 
   def new
-    return redirect_to edit_wedding_post_path if WeddingPost.exists?
     @post = WeddingPost.new
   end
 
@@ -37,7 +36,7 @@ class WeddingPostsController < ApplicationController
   end
 
   def calendar
-    return head :not_found unless %w[wedding rehearsal].include?(params[:event])
+    return head :not_found unless @post.calendar_event?(params[:event])
 
     event = params[:event]
     start_time = @post.public_send("#{event}_at")
@@ -58,7 +57,7 @@ class WeddingPostsController < ApplicationController
   private
 
   def set_post
-    @post = WeddingPost.first || raise(ActiveRecord::RecordNotFound)
+    @post = WeddingPost.find(params[:id])
   end
 
   def post_params

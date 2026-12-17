@@ -1,6 +1,6 @@
 # Wedding Planner
 
-A Rails wedding information site with guest accounts, a welcome post, an engagement photo, and calendar links.
+A Rails wedding information site with guest accounts, a multi-post wedding feed, engagement photos, and calendar links.
 
 ## Setup
 
@@ -21,7 +21,7 @@ password = STDIN.noecho(&:gets).chomp
 User.create!(email: "admin@example.com", password: password, role: :admin)
 ```
 
-Replace the example email with the administrator's email. Administrators can create and manage all accounts and assign the guest, couple (bride/groom), planner, and admin roles. Couple, planner, and admin accounts can create, edit, and delete the welcome post and upload its photo. Guests can view the post and calendar links after signing in.
+Replace the example email with the administrator's email. Administrators can create and manage all accounts and assign the guest, couple (bride/groom), planner, and admin roles. Couple, planner, and admin accounts can create, edit, and delete feed posts and upload photos. All signed-in users can browse the entire feed. Add wedding or rehearsal dates to a post to show its countdown and calendar links; these schedule details are optional for other posts.
 
 Enter rehearsal and wedding start and end times in UTC. Google Calendar links open a prefilled event; the Apple Calendar links download standard `.ics` files. Uploads are stored on the local filesystem by default: back up the database and `storage/`, and use persistent storage in production.
 

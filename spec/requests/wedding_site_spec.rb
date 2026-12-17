@@ -26,49 +26,56 @@ RSpec.describe "Wedding site", type: :request do
     post sign_in_path, params: { email: guest.email, password: "wrong" }
     expect(response).to have_http_status(:unprocessable_content)
     sign_in(guest)
-    post wedding_post_path, params: { wedding_post: attributes }
+    post wedding_posts_path, params: { wedding_post: attributes }
     expect(response).to have_http_status(:forbidden)
     get users_path
     expect(response).to have_http_status(:forbidden)
   end
 
-  it "lets a planner manage the welcome post and a guest view its calendar" do
+  it "lets a planner create multiple posts and lets guests browse the feed and download calendars" do
     sign_in(planner)
     photo = Rack::Test::UploadedFile.new(Rails.root.join("public/icon.png"), "image/png")
-    post wedding_post_path, params: { wedding_post: attributes.merge(photo: photo) }
+    post wedding_posts_path, params: { wedding_post: attributes.merge(photo: photo) }
     expect(response).to redirect_to(root_path)
     expect(WeddingPost.first.photo).to be_attached
+    wedding = WeddingPost.first
+    post wedding_posts_path, params: { wedding_post: { title: "Travel update", body: "Arrival information" } }
+    expect(response).to redirect_to(root_path)
+    expect(WeddingPost.count).to eq(2)
     delete sign_out_path
     sign_in(guest)
     get root_path
-    expect(response.body).to include("Welcome", "Garden", "Google Calendar", "Apple Calendar", "Engagement photo")
-    patch wedding_post_path, params: { wedding_post: { title: "Not allowed" } }
+    expect(response.body).to include("Welcome", "Travel update", "Garden", "Google Calendar", "Apple Calendar")
+    patch wedding_post_path(wedding), params: { wedding_post: { title: "Not allowed" } }
     expect(response).to have_http_status(:forbidden)
-    get calendar_wedding_post_path(event: "wedding", format: :ics)
+    get calendar_wedding_post_path(wedding, event: "wedding", format: :ics)
     expect(response.body).to include("BEGIN:VCALENDAR", "LOCATION:Garden", "DTSTART:20300602T120000Z")
-    get calendar_wedding_post_path(event: "other", format: :ics)
+    get calendar_wedding_post_path(wedding, event: "other", format: :ics)
+    expect(response).to have_http_status(:not_found)
+    get calendar_wedding_post_path(WeddingPost.find_by!(title: "Travel update"), event: "wedding", format: :ics)
     expect(response).to have_http_status(:not_found)
   end
 
-  it "allows the couple to update and delete the post and validates event times" do
+  it "allows the couple to update and delete individual posts and validates event times" do
     post_record = WeddingPost.create!(attributes)
     couple = User.create!(email: "couple@example.test", password: password, role: :couple)
     sign_in(couple)
-    patch wedding_post_path, params: { wedding_post: { wedding_ends_at: "2029-01-01 12:00" } }
+    patch wedding_post_path(post_record), params: { wedding_post: { wedding_ends_at: "2029-01-01 12:00" } }
     expect(response).to have_http_status(:unprocessable_content)
-    patch wedding_post_path, params: { wedding_post: { title: "Updated" } }
+    patch wedding_post_path(post_record), params: { wedding_post: { title: "Updated" } }
     expect(post_record.reload.title).to eq("Updated")
-    delete wedding_post_path
+    delete wedding_post_path(post_record)
     expect(WeddingPost.count).to eq(0)
   end
 
   it "escapes calendar fields and rejects invalid photo types" do
     sign_in(planner)
     photo = Rack::Test::UploadedFile.new(Rails.root.join("public/robots.txt"), "text/plain")
-    post wedding_post_path, params: { wedding_post: attributes.merge(photo: photo) }
+    post wedding_posts_path, params: { wedding_post: attributes.merge(photo: photo) }
     expect(response).to have_http_status(:unprocessable_content)
-    post wedding_post_path, params: { wedding_post: attributes.merge(location: "Garden\\path, east; lawn\r\nBEGIN:VEVENT") }
-    get calendar_wedding_post_path(event: "rehearsal", format: :ics)
+    post wedding_posts_path, params: { wedding_post: attributes.merge(location: "Garden\\path, east; lawn\r\nBEGIN:VEVENT") }
+    post_record = WeddingPost.last
+    get calendar_wedding_post_path(post_record, event: "rehearsal", format: :ics)
     expect(response.body).to include('LOCATION:Garden\\\\path\, east\; lawn\nBEGIN:VEVENT')
     expect(response.body.scan("BEGIN:VEVENT").length).to eq(2)
     expect(response.body.scan("\r\nBEGIN:VEVENT\r\n").length).to eq(1)

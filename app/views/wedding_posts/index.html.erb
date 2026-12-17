@@ -1,0 +1,50 @@
+<div class="flex flex-wrap justify-between items-center my-6 gap-4">
+  <h1 class="text-3xl font-serif">Wedding updates</h1>
+  <% if current_user.can_manage_wedding? %>
+    <%= link_to "Create post", new_wedding_post_path, class: "bg-rose-800 text-white rounded px-4 py-2" %>
+  <% end %>
+</div>
+
+<% if @posts.empty? %>
+  <p class="bg-white rounded p-6">Wedding updates will appear here.</p>
+<% end %>
+
+<div class="space-y-8">
+  <% @posts.each do |post| %>
+    <article class="bg-white rounded-lg shadow overflow-hidden">
+      <% if post.photo.attached? %><%= image_tag post.photo, alt: post.title, class: "w-full object-cover" %><% end %>
+      <div class="p-6 space-y-4">
+        <h2 class="text-3xl font-serif"><%= post.title %></h2>
+        <p class="whitespace-pre-wrap"><%= post.body %></p>
+        <% if post.location.present? %><p><strong>Location:</strong> <%= post.location %></p><% end %>
+        <% if post.wedding_at.present? %>
+          <p><strong>Wedding:</strong> <%= l post.wedding_at, format: :long %> UTC</p>
+          <% days = (post.wedding_at.to_date - Date.current).to_i %>
+          <p class="text-rose-800 font-semibold"><%= days.positive? ? "#{days} days until the wedding!" : (days.zero? ? "Today is the wedding!" : "The wedding has taken place.") %></p>
+        <% end %>
+        <% if current_user.can_manage_wedding? %>
+          <div class="flex gap-4">
+            <%= link_to "Edit post", edit_wedding_post_path(post), class: "underline" %>
+            <%= button_to "Delete post", wedding_post_path(post), method: :delete, class: "underline text-red-700" %>
+          </div>
+        <% end %>
+      </div>
+      <% if %w[rehearsal wedding].any? { |event| post.calendar_event?(event) } %>
+        <section class="border-t border-stone-200 p-6 space-y-4">
+          <h3 class="text-2xl font-serif">Add to your calendar</h3>
+          <% %w[rehearsal wedding].each do |event| %>
+            <% if post.calendar_event?(event) %>
+              <div class="bg-stone-50 rounded p-4">
+                <h4 class="font-semibold"><%= event.capitalize %> — <%= l post.public_send("#{event}_at"), format: :long %> UTC</h4>
+                <div class="flex gap-4 mt-2">
+                  <%= link_to "Google Calendar", google_calendar_url(post, event), class: "underline" %>
+                  <%= link_to "Apple Calendar (.ics)", calendar_wedding_post_path(post, event: event, format: :ics), class: "underline" %>
+                </div>
+              </div>
+            <% end %>
+          <% end %>
+        </section>
+      <% end %>
+    </article>
+  <% end %>
+</div>
