@@ -67,9 +67,11 @@ RSpec.describe "Wedding site", type: :request do
     photo = Rack::Test::UploadedFile.new(Rails.root.join("public/robots.txt"), "text/plain")
     post wedding_post_path, params: { wedding_post: attributes.merge(photo: photo) }
     expect(response).to have_http_status(:unprocessable_content)
-    post wedding_post_path, params: { wedding_post: attributes.merge(location: "Garden, east; lawn\nnext line") }
+    post wedding_post_path, params: { wedding_post: attributes.merge(location: "Garden\\path, east; lawn\r\nBEGIN:VEVENT") }
     get calendar_wedding_post_path(event: "rehearsal", format: :ics)
-    expect(response.body).to include('LOCATION:Garden\, east\; lawn\nnext line')
+    expect(response.body).to include('LOCATION:Garden\\\\path\, east\; lawn\nBEGIN:VEVENT')
+    expect(response.body.scan("BEGIN:VEVENT").length).to eq(2)
+    expect(response.body.scan("\r\nBEGIN:VEVENT\r\n").length).to eq(1)
   end
 
   it "allows administrators to create and update accounts but protects the last administrator" do

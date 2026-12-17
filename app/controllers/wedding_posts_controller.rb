@@ -42,7 +42,11 @@ class WeddingPostsController < ApplicationController
     event = params[:event]
     start_time = @post.public_send("#{event}_at")
     end_time = @post.public_send("#{event}_ends_at")
-    escape = ->(value) { value.to_s.gsub("\\", "\\\\\\\\").gsub("\r\n", "\n").gsub("\r", "\n").gsub("\n", "\\n").gsub(",", "\\,").gsub(";", "\\;") }
+    escape = lambda do |value|
+      value.to_s.gsub(/\r\n|\r|\n|[\\,;]/) do |character|
+        character.start_with?("\r", "\n") ? "\\n" : "\\#{character}"
+      end
+    end
     lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Wedding Planner//EN", "BEGIN:VEVENT",
              "UID:#{event}-#{@post.id}@wedding-planner", "DTSTAMP:#{@post.updated_at.utc.strftime('%Y%m%dT%H%M%SZ')}",
              "DTSTART:#{start_time.utc.strftime('%Y%m%dT%H%M%SZ')}", "DTEND:#{end_time.utc.strftime('%Y%m%dT%H%M%SZ')}",
