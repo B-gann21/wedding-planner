@@ -1,0 +1,12 @@
+<%= render "shared/errors", record: @post %>
+<%= form_with model: @post, url: wedding_post_path, class: "space-y-4" do |f| %>
+  <div><%= f.label :title %><br><%= f.text_field :title, required: true, class: "border rounded p-2 w-full" %></div>
+  <div><%= f.label :body, "Welcome message" %><br><%= f.text_area :body, required: true, class: "border rounded p-2 w-full" %></div>
+  <div><%= f.label :location %><br><%= f.text_field :location, required: true, class: "border rounded p-2 w-full" %></div>
+  <p>Enter all dates and times in UTC.</p>
+  <% %i[wedding_at wedding_ends_at rehearsal_at rehearsal_ends_at].each do |field| %>
+    <div><%= f.label field %><br><%= f.datetime_local_field field, required: true, class: "border rounded p-2" %></div>
+  <% end %>
+  <div><%= f.label :photo, "Engagement photo" %><br><%= f.file_field :photo, accept: "image/jpeg,image/png,image/gif,image/webp" %></div>
+  <%= f.submit class: "bg-rose-800 text-white rounded px-4 py-2" %>
+<% end %>

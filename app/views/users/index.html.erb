@@ -1,0 +1,13 @@
+<div class="flex justify-between items-center my-6">
+  <h1 class="text-3xl font-serif">Accounts</h1>
+  <%= link_to "New account", new_user_path, class: "underline" %>
+</div>
+<ul class="space-y-4">
+  <% @users.each do |user| %>
+    <li class="bg-white p-4 rounded flex flex-wrap gap-4 items-center">
+      <span class="mr-auto"><%= user.email %> — <%= user.role %></span>
+      <%= link_to "Edit", edit_user_path(user), class: "underline" %>
+      <%= button_to "Delete", user_path(user), method: :delete, class: "underline text-red-700", form: { onsubmit: "return confirm('Delete this account?')" } %>
+    </li>
+  <% end %>
+</ul>
