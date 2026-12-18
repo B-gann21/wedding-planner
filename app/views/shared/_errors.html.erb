@@ -1,5 +1,15 @@
 <% if record.errors.any? %>
-  <div class="bg-red-100 p-4 my-4" role="alert">
-    <ul><% record.errors.full_messages.each do |message| %><li><%= message %></li><% end %></ul>
+  <div class="error-message mb-5" role="alert">
+
+    <h3 class="font-semibold mb-2">
+      Please check the following:
+    </h3>
+
+    <ul class="list-disc pl-5 space-y-1 text-sm">
+      <% record.errors.full_messages.each do |message| %>
+        <li><%= message %></li>
+      <% end %>
+    </ul>
+
   </div>
 <% end %>

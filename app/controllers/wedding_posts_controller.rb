@@ -3,7 +3,7 @@ class WeddingPostsController < ApplicationController
   before_action :set_post, only: %i[edit update destroy calendar]
 
   def index
-    @posts = WeddingPost.order(created_at: :desc, id: :desc)
+    @posts = WeddingPost.order(created_at: :asc, id: :asc)
   end
 
   def new

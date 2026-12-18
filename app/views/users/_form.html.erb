@@ -1,8 +1,44 @@
-<%= render "shared/errors", record: @user %>
-<%= form_with model: @user, class: "space-y-4" do |f| %>
-  <div><%= f.label :email %><br><%= f.email_field :email, required: true, class: "border rounded p-2" %></div>
-  <div><%= f.label :role %><br><%= f.select :role, User.roles.keys.map { |role| [role.humanize, role] }, {}, class: "border rounded p-2" %></div>
-  <div><%= f.label :password %> (at least 12 characters; leave blank to keep existing password)<br><%= f.password_field :password, autocomplete: "new-password", class: "border rounded p-2" %></div>
-  <div><%= f.label :password_confirmation %><br><%= f.password_field :password_confirmation, autocomplete: "new-password", class: "border rounded p-2" %></div>
-  <%= f.submit class: "bg-rose-800 text-white rounded px-4 py-2" %>
-<% end %>
+
+<div class="app-card p-6 md:p-8">
+
+  <%= render "shared/errors", record: @user %>
+
+  <%= form_with model: @user, class: "app-form" do |f| %>
+
+    <div>
+      <%= f.label :email %>
+      <%= f.email_field :email, required: true %>
+    </div>
+
+    <div>
+      <%= f.label :role %>
+      <%= f.select :role,
+          User.roles.keys.map { |role| [role.humanize, role] } %>
+    </div>
+
+    <div>
+      <%= f.label :password %>
+      <p class="muted text-xs mb-2">
+        Leave blank to keep the existing password.
+      </p>
+      <%= f.password_field :password, autocomplete: "new-password" %>
+    </div>
+
+    <div>
+      <%= f.label :password_confirmation %>
+      <%= f.password_field :password_confirmation,
+          autocomplete: "new-password" %>
+    </div>
+
+    <div class="flex gap-3">
+      <%= f.submit class: "btn-primary" %>
+
+      <%= link_to "Cancel",
+          users_path,
+          class: "btn-secondary" %>
+    </div>
+
+  <% end %>
+
+</div>
+

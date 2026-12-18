@@ -126,6 +126,8 @@ GEM
     net-smtp (0.5.2)
       net-protocol
     nio4r (2.7.5)
+    nokogiri (1.19.7-arm64-darwin)
+      racc (~> 1.4)
     nokogiri (1.19.7-x86_64-linux-gnu)
       racc (~> 1.4)
     pp (0.6.4)
@@ -207,10 +209,12 @@ GEM
       rspec-support (>= 3.13.0, < 5.0.0)
     rspec-support (3.13.8)
     securerandom (0.4.1)
+    sqlite3 (2.10.2-arm64-darwin)
     sqlite3 (2.10.2-x86_64-linux-gnu)
     tailwindcss-rails (4.7.0)
       railties (>= 7.0.0)
       tailwindcss-ruby (~> 4.0)
+    tailwindcss-ruby (4.3.5-arm64-darwin)
     tailwindcss-ruby (4.3.5-x86_64-linux-gnu)
     thor (1.5.0)
     timeout (0.6.1)
@@ -226,10 +230,11 @@ GEM
     zeitwerk (2.8.3)
 
 PLATFORMS
+  arm64-darwin-27
   x86_64-linux-gnu
 
 DEPENDENCIES
-  bcrypt (~> 3.1)
+  bcrypt (~> 3.1.7)
   debug
   propshaft
   puma (>= 5.0)

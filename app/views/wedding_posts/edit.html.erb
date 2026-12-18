@@ -1,2 +1,76 @@
-<h1 class="text-3xl font-serif my-6">Edit post</h1>
-<%= render "form" %>
+
+<div class="app-card p-6 md:p-8">
+
+  <%= render "shared/errors", record: @post %>
+
+  <%= form_with model: @post, class: "app-form" do |f| %>
+
+    <div>
+      <%= f.label :title, "Post title" %>
+      <%= f.text_field :title,
+          required: true,
+          placeholder: "e.g. Save the date!" %>
+    </div>
+
+    <div>
+      <%= f.label :body, "Welcome message / Update" %>
+      <%= f.text_area :body,
+          required: true,
+          placeholder: "Share your exciting news with everyone..." %>
+    </div>
+
+    <div>
+      <%= f.label :location %>
+      <%= f.text_field :location,
+          placeholder: "Wedding venue or location" %>
+    </div>
+
+    <div class="app-divider pt-5">
+      <h3 class="font-serif text-xl mb-2">Important dates</h3>
+
+      <p class="muted text-sm mb-5">
+        Wedding and rehearsal details are optional.
+        Enter dates and times in UTC.
+      </p>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+
+        <% %i[wedding_at wedding_ends_at rehearsal_at rehearsal_ends_at].each do |field| %>
+
+          <div>
+            <%= f.label field %>
+            <%= f.datetime_local_field field %>
+          </div>
+
+        <% end %>
+
+      </div>
+    </div>
+
+    <div class="app-divider pt-5">
+      <h3 class="font-serif text-xl mb-2">Add a photo</h3>
+
+      <p class="muted text-sm mb-4">
+        Share an engagement photo or another special moment.
+      </p>
+
+      <%= f.label :photo, "Choose an image" %>
+
+      <%= f.file_field :photo,
+          accept: "image/jpeg,image/png,image/gif,image/webp" %>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-4 pt-3">
+
+      <%= f.submit class: "btn-primary" %>
+
+      <%= link_to "Cancel",
+          root_path,
+          class: "btn-secondary" %>
+
+    </div>
+
+  <% end %>
+
+</div>
+
