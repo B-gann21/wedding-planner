@@ -1,0 +1,66 @@
+
+<div class="max-w-md mx-auto mt-10">
+
+  <div class="text-center mb-8">
+
+    <p class="text-[#0B8A62] text-xs uppercase tracking-widest mb-2">
+      Join the celebration
+    </p>
+
+    <h1 class="text-4xl font-serif">Create an account</h1>
+
+    <p class="muted text-sm mt-2">
+      Get access to all the wedding updates.
+    </p>
+
+  </div>
+
+  <div class="app-card p-7">
+
+    <%= render "shared/errors", record: @user %>
+
+    <%= form_with model: @user,
+        url: sign_up_path,
+        class: "app-form" do |f| %>
+
+      <div>
+        <%= f.label :email %>
+        <%= f.email_field :email,
+            required: true,
+            autocomplete: "email",
+            placeholder: "you@example.com" %>
+      </div>
+
+      <div>
+        <%= f.label :password %>
+        <%= f.password_field :password,
+            required: true,
+            autocomplete: "new-password",
+            placeholder: "Your password" %>
+      </div>
+
+      <div>
+        <%= f.label :password_confirmation %>
+        <%= f.password_field :password_confirmation,
+            required: true,
+            autocomplete: "new-password",
+            placeholder: "Confirm your password" %>
+      </div>
+
+      <%= f.submit "Create account",
+          class: "btn-primary w-full" %>
+
+    <% end %>
+
+  </div>
+
+  <p class="muted text-center text-sm mt-6">
+    Already have an account?
+
+    <%= link_to "Sign in",
+        sign_in_path,
+        class: "app-link" %>
+  </p>
+
+</div>
+

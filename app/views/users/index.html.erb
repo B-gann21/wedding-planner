@@ -1,0 +1,61 @@
+
+<div class="max-w-3xl mx-auto">
+
+  <div class="flex flex-wrap justify-between items-center gap-4 my-6">
+
+    <div>
+      <p class="text-[#0B8A62] text-xs uppercase tracking-widest">
+        Administration
+      </p>
+
+      <h1 class="text-3xl font-serif">Accounts</h1>
+    </div>
+
+    <%= link_to "+ New account",
+        new_user_path,
+        class: "btn-primary" %>
+
+  </div>
+
+  <div class="app-card divide-y divide-[#373F43]">
+
+    <% @users.each do |user| %>
+
+      <div class="p-5 flex flex-wrap items-center gap-4">
+
+        <div class="w-10 h-10 rounded-full bg-[#066747] flex items-center justify-center text-white">
+          ✦
+        </div>
+
+        <div class="flex-1 min-w-0">
+
+          <p class="font-medium text-sm break-all">
+            <%= user.email %>
+          </p>
+
+          <p class="muted text-xs mt-1">
+            <%= user.role.humanize %>
+          </p>
+
+        </div>
+
+        <%= link_to "Edit",
+            edit_user_path(user),
+            class: "app-link text-sm" %>
+
+        <%= button_to "Delete",
+            user_path(user),
+            method: :delete,
+            class: "text-red-400 text-sm hover:text-red-300",
+            form: {
+              onsubmit: "return confirm('Delete this account?')"
+            } %>
+
+      </div>
+
+    <% end %>
+
+  </div>
+
+</div>
+

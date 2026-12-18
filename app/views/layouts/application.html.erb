@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>EverAfter | Wedding Planner</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+    <%= stylesheet_link_tag :app %>
+  </head>
+
+  <body>
+    <header class="app-header">
+      <nav class="app-nav">
+
+        <%= link_to "EverAfter", root_path, class: "app-logo mr-auto" %>
+
+        <% if current_user %>
+
+          <%= link_to "Wedding Feed", root_path, class: "app-nav-link" %>
+
+          <% if current_user.admin? %>
+            <%= link_to "Accounts", users_path, class: "app-nav-link" %>
+          <% end %>
+
+          <span class="app-user">
+            <%= current_user.email %>
+          </span>
+
+          <%= button_to "Sign out",
+              sign_out_path,
+              method: :delete,
+              class: "rounded-lg border border-white/25 px-4 py-2 text-sm font-medium text-white hover:bg-white/10 transition" %>
+
+        <% else %>
+
+          <%= link_to "Sign in",
+              sign_in_path,
+              class: "app-nav-link" %>
+
+          <%= link_to "Sign up",
+              sign_up_path,
+              class: "rounded-lg bg-[#E7E5E4] px-4 py-2 text-sm font-semibold text-[#066747] hover:bg-white transition" %>
+
+        <% end %>
+
+      </nav>
+    </header>
+
+    <main class="app-container">
+
+      <% flash.each do |type, message| %>
+        <p class="status-message" role="status">
+          <%= message %>
+        </p>
+      <% end %>
+
+      <%= yield %>
+
+    </main>
+  </body>
+</html>
+
